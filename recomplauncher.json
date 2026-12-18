@@ -1,6 +1,7 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
+  "repo": "unbalanced69/KungFuFightingRecomp",
   "name": "Kung Fu Fighting",
   "inputs": [
     {
@@ -68,7 +69,157 @@
       "PS2X_USER_DIR": "{data}/user"
     }
   },
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/user/video.ini"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "Advanced",
+      "advanced": true
+    }
+  ],
   "settings": [
+    {
+      "id": "window",
+      "label": "Window",
+      "group": "Video",
+      "help": "A window, the whole screen without borders, or exclusive full screen.",
+      "choices": [
+        {
+          "label": "Window",
+          "set": {
+            "video/mode": "windowed"
+          }
+        },
+        {
+          "label": "Borderless",
+          "set": {
+            "video/mode": "borderless"
+          }
+        },
+        {
+          "label": "Full screen",
+          "set": {
+            "video/mode": "fullscreen"
+          }
+        }
+      ],
+      "defaults": {
+        "video/mode": "windowed"
+      }
+    },
+    {
+      "id": "scale",
+      "label": "3D resolution",
+      "group": "Video",
+      "help": "The 3D drawn at this many times the window's size each way. Higher is sharper and slower.",
+      "choices": [
+        {
+          "label": "1x",
+          "set": {
+            "video/render_scale": "1"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "video/render_scale": "2"
+          }
+        },
+        {
+          "label": "3x",
+          "set": {
+            "video/render_scale": "3"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "video/render_scale": "4"
+          }
+        }
+      ],
+      "defaults": {
+        "video/render_scale": "1"
+      }
+    },
+    {
+      "id": "aa",
+      "label": "Anti-aliasing",
+      "group": "Video",
+      "help": "Smooths the 3D's edges.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "video/anti_aliasing": "off"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "video/anti_aliasing": "2x"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "video/anti_aliasing": "4x"
+          }
+        },
+        {
+          "label": "8x",
+          "set": {
+            "video/anti_aliasing": "8x"
+          }
+        }
+      ],
+      "defaults": {
+        "video/anti_aliasing": "off"
+      }
+    },
+    {
+      "id": "smoothing",
+      "label": "Texture smoothing",
+      "group": "Video",
+      "help": "Off samples textures as the PS2 does. Trilinear and anisotropic stop distant textures shimmering.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "video/texture_smoothing": "off"
+          }
+        },
+        {
+          "label": "Trilinear",
+          "set": {
+            "video/texture_smoothing": "trilinear"
+          }
+        },
+        {
+          "label": "16x anisotropic",
+          "set": {
+            "video/texture_smoothing": "16x"
+          }
+        }
+      ],
+      "defaults": {
+        "video/texture_smoothing": "off"
+      }
+    },
     {
       "id": "aspect",
       "label": "Picture shape",
@@ -110,7 +261,31 @@
             "32:9"
           ]
         }
-      ]
+      ],
+      "group": "Video"
+    },
+    {
+      "id": "background",
+      "label": "Pause in background",
+      "group": "Advanced",
+      "help": "Holds the game while another window is in front.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "video/pause_in_background": "on"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "video/pause_in_background": "off"
+          }
+        }
+      ],
+      "defaults": {
+        "video/pause_in_background": "off"
+      }
     }
   ],
   "saves": [
@@ -128,6 +303,11 @@
       {
         "path": "{data}/user/logs"
       }
+    ],
+    "mods": [
+      {
+        "path": "{data}/user/mods"
+      }
     ]
   },
   "actions": [
@@ -142,6 +322,12 @@
       "label": "Logs",
       "help": "The game's log files.",
       "open": "logs"
+    },
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "help": "Texture packs: each a folder of <identity>.png replacements, chosen on the game's own Mods page or in the F2 settings.",
+      "open": "mods"
     }
   ],
   "exit_codes": {
