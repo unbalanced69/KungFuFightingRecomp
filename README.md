@@ -1,5 +1,7 @@
 # Kung Fu Fighting — native PC port (work in progress)
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A native Windows build of **Kung Fu Fighting (USA) (Proto) (2001-04-30)** for the PlayStation 2, made by statically
 recompiling the game's EE executable to C++ with [BozoEngine](https://github.com/TheBozos/BozoEngine) and linking it
 against BozoEngine's runtime, which answers the game's library calls natively (no PS2 hardware is emulated).
