@@ -11,23 +11,23 @@ no code generated from them; everything is rebuilt from your disc image on your 
 
 ## Status
 
-Playable early build. The launcher opens the game in a window with sound, its movies, the title menu and the fights
-(fighters, stages, sky, textures, HUD), at the game's own speed. Nothing has been checked past the first fights.
+Playable early build, still a work in progress. As of 2026-12-18:
 
-| Area | State |
-|---|---|
-| Recompilation | `SLUS_200.00` (the only EE executable) recompiles completely: 2,799 functions, 0 untranslated instructions |
-| Boot | boots through the C runtime, IOP module loading, EA's CD layer and sound start-up, plays the intro movie and the scripted attract scenes, and reaches the title screen, where it waits for input. A 100,000-frame headless run ends cleanly |
-| Sound | EA's IOP sound driver (`SNDDRV.IRX`) runs, translated from your disc at build time, and plays through your speakers in the window |
-| Movies | decoded natively (FFmpeg) and shown in the window, with their soundtrack |
-| Graphics | in progress: the port reads the game's GIF and VIF1 DMA, runs its VU1 microprograms (translated to C++ from your disc at build time, an interpreter for the rest), and translates the GS packets into BozoEngine's renderer (`src/gs.cpp`, `src/vu1.cpp`). The menu and fights run at about 60 fps, with short dips |
-| Speed | 60 fps in the menus and fights with short dips; the intro movie at its own 29.97 fps; the game's 120 Hz timer kept on time, so walking and running are at full speed |
-| Input | keyboard and gamepads reach the game as its controllers; the launcher's Controls page sets up two players |
-| Widescreen | 16:9, 16:10, 21:9 and 32:9 from the launcher's Mods page: a wider camera in the fights, the HUD kept in shape (checked on the title screen and one fight) |
-| RecompLauncher | `recomplauncher.json`: the launcher checks your disc and builds the game on your PC (tested outside the launcher, not inside it yet) |
-| Saves | not reached yet |
+- **Runs**: the intro movie, the scripted attract scenes, the title menu and the fights (fighters, stages, sky,
+  textures, HUD) at about 60 frames a second with short dips. `SLUS_200.00` recompiles completely: 2,799 functions,
+  0 untranslated instructions. A 100,000-frame headless run ends cleanly.
+- **Graphics**: the game's GIF and VIF1 DMA read natively, its VU1 microprograms translated to C++ from your disc at
+  build time (an interpreter for the rest), the GS packets translated into BozoEngine's renderer. No GS emulation.
+- **Sound and movies**: EA's IOP sound driver (`SNDDRV.IRX`) runs translated, without crackle; the movies decode with
+  FFmpeg, with their soundtrack. EA's 120 Hz timer is kept on time, so walking and running are at full speed.
+- **Input**: keyboard and gamepads as the game's controllers; the launcher's Controls page sets up two players.
+- **Launcher**: a PlayStation-style launcher (Home, Controls, Display, Disc check, Debug) and a **Mods** page
+  (widescreen and ultrawide, texture packs and upscaling, smoothing, sharp pixels, anti-aliasing), as in the
+  [Shrek SuperSlam port](https://github.com/unbalanced69/ShrekSuperSlamRecomp). Also starts from
+  [RecompLauncher](https://recomplauncher.com).
+- **Not done**: see "Known gaps". Nothing has been checked past the first fights.
 
-## Requirements
+## Requirements (Windows)
 
 Windows 10/11 with:
 
@@ -69,6 +69,22 @@ scripts/setup.sh "/path/to/Kung Fu Fighting (USA) (Proto) (2001-04-30).cue"
 | `KFF_ENGINE_DIR` | build against another BozoEngine tree instead of the submodule |
 | `KFF_CXX` | the C++ compiler to use (default: `g++` if on `PATH`, else Visual Studio's `clang++`) |
 | `KFF_FFMPEG_ROOT` | **required**: the FFmpeg folder (see Requirements) |
+
+## RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com) can set the game up and start it (`recomplauncher.json`). It asks for
+your disc image and an FFmpeg shared development folder. Its setup step (`prepare.cmd`, which runs
+`scripts/prepare.py`) then checks the disc and builds the game on your PC, the same way `scripts/setup.sh` does. This
+needs Python 3.8+ and Visual Studio 2022 Build Tools with "C++ Clang tools for Windows". Everything it writes stays in
+the launcher's `recompdata` folder:
+
+- `disc/`: the files read from your disc.
+- `build/`: the recompiled game.
+- `memcards/`: memory cards.
+- `user/`: settings and logs.
+
+A rebuild after an update reuses `disc/` and needs no disc. The release zip (`scripts/package.py --version X.Y.Z`)
+holds only sources: no game data and no code made from the disc.
 
 ## Run
 
@@ -122,9 +138,9 @@ it can and exits.
 The launcher exits non-zero when the game faults or calls a library function BozoEngine does not answer, and prints
 what happened. A crash prints a symbolised stack (Windows).
 
-### The launcher
+## Launcher
 
-The launcher comes first. **Home** shows whether your disc's files are ready, with **PLAY**. Its pages:
+In a window the launcher comes first. **Home** shows whether your disc's files are ready, with **PLAY**. Its pages:
 
 - **Controls**: each player's keyboard and gamepad bindings (`input.ini`). Clicking a player lists the controllers
   connected now (name, kind, which players use it) to give that player; Automatic gives player n the nth plugged in.
@@ -142,23 +158,7 @@ Escape or **< Back** returns to Home; a gamepad steers it too. `--no-launcher` (
 the game with the saved options, as does a start from [RecompLauncher](https://recomplauncher.com). Settings and logs
 are kept in `%APPDATA%\KungFuFighting_Recomp`.
 
-### RecompLauncher
-
-[RecompLauncher](https://recomplauncher.com) can set the game up and start it (`recomplauncher.json`). It asks for
-your disc image and an FFmpeg shared development folder. Its setup step (`prepare.cmd`, which runs
-`scripts/prepare.py`) then checks the disc and builds the game on your PC, the same way `scripts/setup.sh` does. This
-needs Python 3.8+ and Visual Studio 2022 Build Tools with "C++ Clang tools for Windows". Everything it writes stays in
-the launcher's `recompdata` folder:
-
-- `disc/`: the files read from your disc.
-- `build/`: the recompiled game.
-- `memcards/`: memory cards.
-- `user/`: settings and logs.
-
-A rebuild after an update reuses `disc/` and needs no disc. The release zip (`scripts/package.py --version X.Y.Z`)
-holds only sources: no game data and no code made from the disc.
-
-### In the window
+## Controls
 
 | Key | Controller |
 |---|---|
@@ -172,21 +172,38 @@ A gamepad works as player 1's controller as soon as it is plugged in. **F11** or
 key held fast-forwards. Closing the window ends the game. The bindings and settings are kept in
 `%APPDATA%\KungFuFighting_Recomp` (`input.ini`, `video.ini`).
 
-## Repository layout
+## How it fits together
 
-| Path | What |
-|---|---|
-| `ps2recomp/` | BozoEngine, a git submodule pinned to this game's branch (`feature/kungfufighting-support`) of the fork [unbalanced69/BozoEngine](https://github.com/unbalanced69/BozoEngine) |
-| `CMakeLists.txt` | recompiles the executable at build time and builds the launcher |
-| `src/` | the launcher, the port (its overrides of game functions), its sound driver wiring, the window's picture, the GS translator (`gs.cpp`) and the VIF1 / VU1 unit (`vu1.cpp`: the interpreter, and the generated programs it includes) |
-| `port/overrides.txt` | addresses of game functions the port replaces |
-| `port/vu1_programs.txt` | where the game's VU1 microcode is on the disc (file, offset, hash): no code, only places |
-| `scripts/setup.sh` | the one-command build; `disc.py` prepares the disc, `toolchain.sh` finds the compiler, `vu1gen.py` translates the VU1 microcode |
-| `recomplauncher.json`, `prepare.cmd`, `kff.cmd` | RecompLauncher support: the manifest, its setup step (`scripts/prepare.py`) and the start program; `scripts/package.py` packs a release |
-| `scripts/hooks/` | the pre-commit hook that refuses game data (installed by `setup.sh`) |
-| `AGENTS.md` | how to work on this repository (for people and AI coding agents): the rules, the build, where things are |
+- `ps2recomp/` — BozoEngine, pinned on the branch `feature/kungfufighting-support` of the fork
+  [unbalanced69/BozoEngine](https://github.com/unbalanced69/BozoEngine).
+- `CMakeLists.txt` — recompiles `SLUS_200.00` at build time into `build/generated/` (never committed) and builds the
+  launcher.
+- `port/overrides.txt`, `src/port.cpp` — the port's replacements of game functions; an override can call the original.
+- `src/gs.cpp`, `src/vu1.cpp` — VIF1, the VU1 interpreter (and the generated programs it includes) and the GS
+  translator, drawing in GS screen space (640x448). `src/vu1.cpp` comes from Shinobido_WOTN_Recomp (`THIRD_PARTY.md`).
+- `scripts/vu1gen.py`, `port/vu1_programs.txt` — the game's VU1 microcode, translated to C++ at build time from your
+  copy of the disc (the list holds only places and hashes).
+- `src/widescreen.cpp` — Hor+ widescreen: EAGL's `SetPerspective` widened by shape / (4/3); in wide frames the 2D and
+  the HUD are narrowed back to their shape.
+- `src/sound.cpp` — the disc's `SNDDRV.IRX`, translated to C++ at build time, on BozoEngine's native libsd.
+- `src/display.cpp` — the window's frame: the picture published, the game held to its vblank pace.
+- `src/launcher.cpp` — the launcher, its pages and the Mods page.
+- `scripts/` — `setup.sh` (`disc.py`, `toolchain.sh`), RecompLauncher's `prepare.py` and `package.py`, and `hooks/`.
+- `AGENTS.md` — how to work on this repository (for people and AI coding agents): the rules, the build, where things are.
+- Generated code is never edited or committed: fixes go into the port or the engine.
+
+## Known gaps
+
+- Nothing checked past the first fights: other modes, later stages, the ending.
+- Saves are not reached yet: cards are fresh in memory unless `--card-dir` names a folder; no Memory cards page.
+- Widescreen checked on the title screen and one fight at 16:9 and 21:9; not on every stage, nor at 16:10 and 32:9.
+- No online play (Shrek's Netplay is not ported here).
+- RecompLauncher tested outside the launcher, not inside it yet; no CHD input; no GitHub release yet.
+- Linux should work with GCC 13+ but is untested.
 
 ## Contributing
+
+Install the hook that refuses game data: `git config core.hooksPath scripts/hooks` (`setup.sh` does it).
 
 - Never commit game data or generated code: `disc/`, `build*/` and `generated/` are ignored and the pre-commit hook
   refuses disc images, PS2 executables and modules, saves, captures and anything over 512 KB.
