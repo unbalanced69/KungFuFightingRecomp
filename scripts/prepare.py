@@ -151,6 +151,11 @@ def main():
     data = os.path.abspath(a.data)
     disc_dir, build_dir = os.path.join(data, "disc"), os.path.join(data, "build")
     record_path = os.path.join(data, "prepare.json")
+    # A run the launcher cancelled is ended with its whole process tree, so nothing of it was cleaned up: its
+    # half-written disc image goes first (the build itself picks up where it stopped).
+    leftover = os.path.join(disc_dir, "game.iso.part")
+    if os.path.exists(leftover):
+        os.remove(leftover)
     record = {}
     if os.path.isfile(record_path):
         with open(record_path, encoding="utf-8") as f:
