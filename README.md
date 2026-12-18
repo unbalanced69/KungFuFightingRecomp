@@ -174,7 +174,7 @@ key held fast-forwards. Closing the window ends the game. The bindings and setti
 
 | Path | What |
 |---|---|
-| `ps2recomp/` | BozoEngine, a git submodule pinned to this game's branch (`feature/kungfufighting-support`) |
+| `ps2recomp/` | BozoEngine, a git submodule pinned to this game's branch (`feature/kungfufighting-support`) of the fork [unbalanced69/BozoEngine](https://github.com/unbalanced69/BozoEngine) |
 | `CMakeLists.txt` | recompiles the executable at build time and builds the launcher |
 | `src/` | the launcher, the port (its overrides of game functions), its sound driver wiring, the window's picture, the GS translator (`gs.cpp`) and the VIF1 / VU1 unit (`vu1.cpp`: the interpreter, and the generated programs it includes) |
 | `port/overrides.txt` | addresses of game functions the port replaces |

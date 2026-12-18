@@ -89,4 +89,4 @@ Point `PS2X_USER_DIR` at a scratch folder so test runs don't change the owner's 
   - Past the first fights; saves.
   - Widescreen on other stages and at 16:10 and 32:9.
   - RecompLauncher inside the launcher itself, and Linux.
-- **No remote yet:** the game repository has none, and the engine branch is not pushed.
+- **On GitHub:** this repository is unbalanced69/KungFuFightingRecomp; the engine branch is on the fork unbalanced69/BozoEngine.
