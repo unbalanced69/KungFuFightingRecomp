@@ -1,0 +1,152 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Kung Fu Fighting",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Kung Fu Fighting (USA) (Proto) (2001-04-30), PS2 disc image: .cue, .bin or .iso",
+      "help": "Your own dump of the disc. Setup reads it, checks its files against the known prototype and builds the game from it on this PC.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "cue",
+            "bin",
+            "iso"
+          ]
+        }
+      ],
+      "check": {
+        "iso9660": "SLUS_200.00",
+        "ids": [
+          "SLUS-20000"
+        ]
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "role": "other",
+      "label": "FFmpeg shared build folder (with include, lib and bin)",
+      "help": "The game's movies are decoded with FFmpeg's libavcodec. Pick an FFmpeg \"shared\" development build for Windows x64: the folder that holds include\\libavcodec, lib\\avcodec.lib and bin\\avcodec-*.dll.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "label": "Building Kung Fu Fighting from your disc (this takes a while)",
+    "program": [
+      "prepare.cmd"
+    ],
+    "args": [
+      "--game={input:game}",
+      "--ffmpeg={input:ffmpeg}",
+      "--data={data}"
+    ],
+    "keeps_copy": true,
+    "done": [
+      "{data}/build/kff-recomp.exe",
+      "{data}/disc/game.iso",
+      "{data}/disc/SLUS_200.00"
+    ]
+  },
+  "start": {
+    "program": [
+      "kff.cmd"
+    ],
+    "args": [
+      "--disc-dir",
+      "{data}/disc",
+      "--card-dir",
+      "{data}/memcards"
+    ],
+    "env": {
+      "PS2X_USER_DIR": "{data}/user"
+    }
+  },
+  "settings": [
+    {
+      "id": "aspect",
+      "label": "Picture shape",
+      "in": "args",
+      "help": "Widescreen and ultrawide show more of the stage at the sides in the fights; the menus and movies stay 4:3.",
+      "choices": [
+        {
+          "label": "Original (4:3)",
+          "args": [
+            "--aspect",
+            "4:3"
+          ]
+        },
+        {
+          "label": "Widescreen (16:9)",
+          "args": [
+            "--aspect",
+            "16:9"
+          ]
+        },
+        {
+          "label": "Widescreen (16:10)",
+          "args": [
+            "--aspect",
+            "16:10"
+          ]
+        },
+        {
+          "label": "Ultrawide (21:9)",
+          "args": [
+            "--aspect",
+            "21:9"
+          ]
+        },
+        {
+          "label": "Super ultrawide (32:9)",
+          "args": [
+            "--aspect",
+            "32:9"
+          ]
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{data}/memcards",
+    "{data}/user/input.ini",
+    "{data}/user/video.ini"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}/memcards"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/user/logs"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Memory cards",
+      "help": "The folder with the game's memory cards.",
+      "open": "saves"
+    },
+    {
+      "id": "logs",
+      "label": "Logs",
+      "help": "The game's log files.",
+      "open": "logs"
+    }
+  ],
+  "exit_codes": {
+    "0": "ok",
+    "1": "The game could not start: its disc files or build are missing. Run its setup again.",
+    "3": "The game crashed. Its log (Logs) says where."
+  }
+}

@@ -1,0 +1,5 @@
+# Port overrides of Kung Fu Fighting's own functions (bozo-externals --overrides): "override 0xADDR # name".
+# Each must be registered in src/port.cpp.
+override 0x145e50 # Screen_WaitVSync: the frame boundary (src/port.cpp)
+override 0x121ba0 # EAGL::RenderContext::EndFrame: the 3D frame boundary (src/port.cpp)
+override 0x126738 # EAGL::ViewPort::SetPerspective: the view widened for widescreen (src/widescreen.cpp)

@@ -1,0 +1,12 @@
+# Kung Fu Fighting's VU1 microcode, translated to C++ at build time (scripts/vu1gen.py -> generated/vu1/vu1_programs.inc).
+# Each line: where the game uploads it (MPG address, in pairs), how many pairs, the disc file holding it, the offset there,
+# and the FNV-1a 64 of those bytes (the build stops if your disc's differ). The bytes come from your own disc at build
+# time; only their places are listed here. Found with KFF_VU_MPGLOG=<file> (every distinct upload, see work/NOTES.md).
+# The 5 pairs the game puts at 0x3ba are not on the disc as they are (patched when loaded): they stay interpreted.
+0x000 256 BUILD/EAGL/MATERIAL.O 0xe130  19d05820814d6ea6
+0x100 234 BUILD/EAGL/MATERIAL.O 0xe930  a5ed8dec480e2dc3
+0x1ea 256 BUILD/EAGL/MATERIAL.O 0x15ac0 49b517ecfcac6a09
+0x2ea 208 BUILD/EAGL/MATERIAL.O 0x162c0 01fdb1c8e73c89e4
+0x3c0 256 BUILD/EAGL/MATERIAL.O 0x9f80  512545683120a722
+0x4c0 46  BUILD/EAGL/MATERIAL.O 0xa780  4f92e5f7758b22e1
+0x4ee 74  BUILD/EAGL/MATERIAL.O 0x16dc0 c5277429bec7e093
