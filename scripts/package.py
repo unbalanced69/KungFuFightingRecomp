@@ -20,6 +20,11 @@ TOP_FILES = ["CMakeLists.txt", "README.md", "THIRD_PARTY.md", "recomplauncher.js
              "prepare.cmd", "kff.sh"]
 TOP_DIRS = ["src", "port", "scripts"]
 SKIP_DIRS = {"__pycache__", ".git", ".github", "build", "out"}
+# Not needed to build the game: the engine's test recordings and documents, SDL3's and Dear ImGui's examples, tests and
+# other platforms' projects (two thirds of the zip), and this script, which needs the repository.
+LEFT_OUT = ("ps2recomp/reference/", "ps2recomp/docs/", "third_party/sdl3/examples/", "third_party/sdl3/test/",
+            "third_party/sdl3/Xcode/", "third_party/sdl3/android-project/", "third_party/sdl3/docs/",
+            "third_party/imgui/examples/", "third_party/imgui/docs/", "scripts/package.py")
 # Game data, as .gitignore and scripts/hooks/pre-commit name it.
 REFUSED = ["*.iso", "*.bin", "*.cue", "*.img", "*.mdf", "*.mds", "*.nrg", "*.chd", "*.cso", "*.zso", "SLUS_*", "SCUS_*",
            "SLES_*", "SCES_*", "SLPS_*", "SLPM_*", "SCPS_*", "*.elf", "*.irx", "*.rom", "*bios*", "*.mcd", "*.mc2",
@@ -74,6 +79,7 @@ def main():
             die(f"no {src}: configure a build first (scripts/setup.sh) so CMake fetches SDL3 and Dear ImGui")
         entries += list(walk(src, "third_party/" + folder))
 
+    entries = [(p, arc) for p, arc in entries if not arc.startswith(LEFT_OUT)]
     for p, arc in entries:
         base = os.path.basename(arc)
         if any(fnmatch.fnmatch(base.lower(), pat.lower()) for pat in REFUSED) and not arc.startswith("third_party/"):
@@ -87,7 +93,7 @@ def main():
         for p, arc in entries:
             z.write(p, arc)
     os.replace(zip_path + ".part", zip_path)
-    print(f"package: {zip_path} ({len(entries)} files, {os.path.getsize(zip_path) >> 20} MB)")
+    print(f"package: {zip_path} ({len(entries)} files, {os.path.getsize(zip_path) / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
