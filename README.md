@@ -48,6 +48,17 @@ About 2 GB of disk for the build. Linux should work with GCC 13+, CMake and Ninj
 
 ## Build
 
+### From a release (Windows)
+
+Unzip the [release](https://github.com/unbalanced69/KungFuFightingRecomp/releases) to a plain folder, double-click
+**Setup.cmd** and choose your disc image. It checks for Python and the C++ compiler and offers to install what is
+missing, finds FFmpeg or offers to download it (about 90 MB, from the FFmpeg-Builds project), builds the game into
+`recompdata\` and makes a **Kung Fu Fighting** shortcut (Start menu and desktop ones too if you like). Git is not needed.
+Memory cards and settings are kept in `%APPDATA%\KungFuFighting_Recomp`. Its options are at the top of
+`scripts/setup-windows.ps1`.
+
+### From the repository
+
 ```sh
 git clone --recursive <this repository> kungfufighting-recomp
 cd kungfufighting-recomp

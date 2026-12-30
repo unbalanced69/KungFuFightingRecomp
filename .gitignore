@@ -54,3 +54,7 @@ SCPS_*
 /recompdata/
 # Python caches
 __pycache__/
+# ---- Setup.cmd: the FFmpeg it can download and its shortcut ----
+/ffmpeg*/
+/ffmpeg-download.zip
+/*.lnk

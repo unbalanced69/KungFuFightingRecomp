@@ -3,10 +3,10 @@
 
     python -I scripts/package.py --version 0.1.0
 
-The zip holds the port's sources, the engine (ps2recomp), the scripts, recomplauncher.json, kff.cmd and prepare.cmd, and
-SDL3 and Dear ImGui's sources in third_party/ (taken from a configured build's _deps, so the player's build downloads
-nothing). The player's PC builds the game from their own disc (prepare.cmd): the zip holds no game data and no code made
-from the disc. Every file is checked as the pre-commit hook checks a commit; one that looks like game data stops it.
+The zip holds the port's sources, the engine (ps2recomp), the scripts, recomplauncher.json, Setup.cmd, kff.cmd and
+prepare.cmd, and SDL3 and Dear ImGui's sources in third_party/ (taken from a configured build's _deps, so the player's
+build doesn't download them). The player's PC builds the game from their own disc (Setup.cmd, or RecompLauncher through
+prepare.cmd): the zip holds no game data and no code made from the disc. Every file is checked as the pre-commit hook checks a commit; one that looks like game data stops it.
 """
 import argparse
 import fnmatch
@@ -16,7 +16,8 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOP_FILES = ["CMakeLists.txt", "README.md", "THIRD_PARTY.md", "recomplauncher.json", "kff.cmd", "prepare.cmd", "kff.sh"]
+TOP_FILES = ["CMakeLists.txt", "README.md", "THIRD_PARTY.md", "recomplauncher.json", "Setup.cmd", "kff.cmd",
+             "prepare.cmd", "kff.sh"]
 TOP_DIRS = ["src", "port", "scripts"]
 SKIP_DIRS = {"__pycache__", ".git", ".github", "build", "out"}
 # Game data, as .gitignore and scripts/hooks/pre-commit name it.

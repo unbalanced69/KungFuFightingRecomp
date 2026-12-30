@@ -147,6 +147,10 @@ target_compile_definitions(kff-recomp PRIVATE KFF_DEFAULT_DISC_DIR="${KFF_DISC_D
 if(WIN32)
   target_compile_definitions(kff-recomp PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
   target_link_libraries(kff-recomp PRIVATE dbghelp)
+  # UTF-8 paths (accented folder names). MSVC's linker format only: a MinGW build keeps the PC's code page.
+  if(NOT MINGW)
+    target_sources(kff-recomp PRIVATE src/utf8.manifest)
+  endif()
   # A shared FFmpeg's DLLs beside the launcher.
   file(GLOB kff_ffmpeg_dlls "${KFF_FFMPEG_ROOT}/bin/*.dll")
   if(kff_ffmpeg_dlls)

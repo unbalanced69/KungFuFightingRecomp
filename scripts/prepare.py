@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Sources whose change means a rebuild (the release's own files; the disc is hashed separately).
@@ -105,9 +106,9 @@ def toolchain():
     if not os.path.isfile(os.path.join(llvm, "clang++.exe")):
         fail("Missing: Visual Studio's \"C++ Clang tools for Windows\" component (add it in the Visual Studio Installer).")
     vcvars = os.path.join(vs, "VC", "Auxiliary", "Build", "vcvars64.bat")
-    bat = os.path.join(os.environ.get("TEMP") or ROOT, "kff-vcvars.bat")
-    with open(bat, "w") as f:
-        f.write(f'@call "{vcvars}" >nul\r\n@set\r\n')
+    fd, bat = tempfile.mkstemp(prefix="kff-vcvars-", suffix=".bat")  # its own name: two setups may run at once
+    with os.fdopen(fd, "w") as f:
+        f.write(f'@call "{vcvars}" >nul\n@set\n')
     out = subprocess.run(["cmd", "/d", "/c", bat], capture_output=True, text=True).stdout
     os.remove(bat)
     for line in out.splitlines():

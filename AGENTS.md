@@ -62,6 +62,7 @@ Point `PS2X_USER_DIR` at a scratch folder so test runs don't change the owner's 
 | `src/launcher.cpp` | the launcher: Home, Controls, Display, Disc check, Debug, and Mods (laid out like Shrek SuperSlam's) |
 | `port/overrides.txt` | the game functions the port replaces. Each one must be registered in `src/` |
 | `scripts/` | `setup.sh`, `disc.py`, `toolchain.sh`, `vu1gen.py`, plus the RecompLauncher support (`prepare.py`, `package.py`) and `hooks/` |
+| `Setup.cmd` | a release's double-click setup (`scripts/setup-windows.ps1`): tools, disc, FFmpeg, then `prepare.py`, then shortcuts |
 | `recomplauncher.json`, `prepare.cmd`, `kff.cmd` | RecompLauncher support: the launcher builds the game on the player's PC; no game-derived code is ever published |
 | `work/NOTES.md` | the running log of findings and open questions (ignored by git: local only). Read it first, and keep it current |
 
