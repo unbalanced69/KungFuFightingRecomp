@@ -446,6 +446,22 @@ namespace kff::launcher
 
     Choices saved() { return load(); }
 
+    namespace
+    {
+        SDL_Window *g_kept = nullptr; // the launcher's window between PLAY and the game's window
+    }
+
+    void handOver(SDL_Window *game)
+    {
+        if (!g_kept)
+            return;
+        // Not over a program the player went to meanwhile.
+        if (SDL_GetWindowFlags(g_kept) & SDL_WINDOW_INPUT_FOCUS)
+            SDL_RaiseWindow(game);
+        SDL_DestroyWindow(g_kept);
+        g_kept = nullptr;
+    }
+
     float aspectValue(const std::string &aspect)
     {
         if (aspect == "16:9")
@@ -485,6 +501,33 @@ namespace kff::launcher
             return true;
         }
         SDL_GL_SetSwapInterval(1);
+        // KFF_LAUNCHER_PADS=ps5,xbox: virtual gamepads plugged in, to see the Controls page with them (tests).
+        if (const char *list = std::getenv("KFF_LAUNCHER_PADS"); list && *list)
+        {
+            const std::string names = list;
+            for (size_t from = 0; from < names.size();)
+            {
+                const size_t comma = std::min(names.find(',', from), names.size());
+                const bool xbox = names.substr(from, comma - from) == "xbox";
+                SDL_VirtualJoystickDesc desc;
+                SDL_INIT_INTERFACE(&desc);
+                desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+                desc.vendor_id = xbox ? 0x045E : 0x054C;
+                desc.product_id = xbox ? 0x02EA : 0x0CE6;
+                desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+                desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+                desc.name = xbox ? "Xbox One Controller (test)" : "DualSense Controller (test)";
+                desc.Rumble = [](void *, Uint16 low, Uint16 high)
+                {
+                    std::fprintf(stderr, "kff-recomp: virtual gamepad rumble %u %u at %llu ms\n", low, high,
+                                 static_cast<unsigned long long>(SDL_GetTicks()));
+                    return true;
+                };
+                if (!SDL_AttachVirtualJoystick(&desc))
+                    std::fprintf(stderr, "kff-recomp: no virtual gamepad: %s\n", SDL_GetError());
+                from = comma + 1;
+            }
+        }
         bozo::app::Panel panel;
         if (!panel.init(window, context))
         {
@@ -519,6 +562,11 @@ namespace kff::launcher
         // KFF_LAUNCHER_AUTOPLAY=1: PLAY pressed after a few frames (tests of the way into the game).
         const bool autoplay = std::getenv("KFF_LAUNCHER_AUTOPLAY") && std::string(std::getenv("KFF_LAUNCHER_AUTOPLAY")) == "1";
         int shotFrames = 0;
+        std::vector<std::pair<float, float>> clicks;
+        int clickFrame = -40; // the window settles first: its opening focus events can drop a click
+        if (const char *text = std::getenv("KFF_LAUNCHER_CLICKS"))
+            for (float x = 0, y = 0; text && std::sscanf(text, "%f,%f", &x, &y) == 2; text = (text = std::strchr(text, ';')) ? text + 1 : nullptr)
+                clicks.emplace_back(x, y);
         std::string debugStatus;
         bool play = false, quit = false, focusPlay = true;
         std::array<char, 256> captures{}, captureDir{};
@@ -638,6 +686,8 @@ namespace kff::launcher
                     ImGui::PushStyleColor(ImGuiCol_Text, kDim);
                     ImGui::TextWrapped("Work in progress: the movies, the title menu and the first fights play; nothing has been "
                                        "checked past them yet.");
+                    ImGui::TextWrapped("Keyboard: arrows or WASD move, X or Space Cross, C Circle, Z Square, V Triangle, Enter Start, "
+                                       "Tab Select (as set in Controls). Enter skips the intro.");
                     ImGui::TextWrapped("In the game: F11 or Alt+Enter full screen, F2 settings, F12 screenshot, Pause pauses.");
                     ImGui::PopStyleColor();
                     break;
@@ -981,7 +1031,51 @@ namespace kff::launcher
             });
             if (autoplay && shotFrames == 0 && disc.ready)
                 play = true;
-            if (shot && *shot && ++shotFrames == 10)
+            // KFF_LAUNCHER_CLICKS=x,y;x,y (window units): clicked one after the other before the picture (tests).
+            if (shot && *shot && shotFrames == 5 && !clicks.empty())
+            {
+                const auto [x, y] = clicks.front();
+                SDL_Event e{};
+                if (x < 0.0f) // -1,<scancode>: that key pressed instead
+                {
+                    if (clickFrame == 0 || clickFrame == 4)
+                    {
+                        e.type = clickFrame == 0 ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+                        e.key.windowID = SDL_GetWindowID(window);
+                        e.key.scancode = static_cast<SDL_Scancode>(static_cast<int>(y));
+                        e.key.key = SDL_GetKeyFromScancode(e.key.scancode, SDL_KMOD_NONE, false);
+                        e.key.down = clickFrame == 0;
+                        SDL_PushEvent(&e);
+                    }
+                }
+                else
+                {
+                    e.type = SDL_EVENT_MOUSE_MOTION;
+                    e.motion.windowID = SDL_GetWindowID(window);
+                    e.motion.x = x;
+                    e.motion.y = y;
+                    if (clickFrame == 0)
+                        SDL_PushEvent(&e);
+                    if (clickFrame == 0 || clickFrame == 4)
+                    {
+                        const bool down = clickFrame == 0;
+                        e = {};
+                        e.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+                        e.button.windowID = SDL_GetWindowID(window);
+                        e.button.button = SDL_BUTTON_LEFT;
+                        e.button.down = down;
+                        e.button.x = x;
+                        e.button.y = y;
+                        SDL_PushEvent(&e);
+                    }
+                }
+                if (++clickFrame == 10)
+                {
+                    clicks.erase(clicks.begin());
+                    clickFrame = 0;
+                }
+            }
+            else if (shot && *shot && ++shotFrames == 10)
             {
                 using ReadPixels = void (*)(int, int, int, int, unsigned, unsigned, void *); // x64: one calling convention
                 const auto readPixels = reinterpret_cast<ReadPixels>(SDL_GL_GetProcAddress("glReadPixels"));
@@ -1003,7 +1097,10 @@ namespace kff::launcher
             save(choices); // the debug options as last used
         panel.shutdown();
         SDL_GL_DestroyContext(context);
-        SDL_DestroyWindow(window);
+        if (play)
+            g_kept = window; // until the game's window opens (handOver)
+        else
+            SDL_DestroyWindow(window);
         return play;
     }
 }

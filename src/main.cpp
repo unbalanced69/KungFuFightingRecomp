@@ -56,6 +56,30 @@ namespace
     }
 }
 
+#if KFF_APP
+namespace
+{
+    // The prototype's movie player only stops for Select, so the intro (82 s) seems to ignore the player. While a movie
+    // shows, the buttons one would try (Start, Cross, Circle: Enter, X or Space, C or Escape on the keyboard) are Select.
+    class MovieSkipPad final : public bozo::libs::PadInput
+    {
+    public:
+        explicit MovieSkipPad(bozo::libs::PadInput &pad) : pad_(pad) {}
+        void read(uint32_t frame, int player, bozo::libs::PadInputState &out) override
+        {
+            pad_.read(frame, player, out);
+            constexpr uint16_t kSkip = bozo::libs::kPadStart | bozo::libs::kPadCross | bozo::libs::kPadCircle;
+            if ((out.buttons & kSkip) && kff::display::moviePlaying())
+                out.buttons = static_cast<uint16_t>((out.buttons & ~kSkip) | bozo::libs::kPadSelect);
+        }
+        void rumble(int player, bool small, uint8_t large) override { pad_.rumble(player, small, large); }
+
+    private:
+        bozo::libs::PadInput &pad_;
+    };
+}
+#endif
+
 int main(int argc, char **argv)
 {
     std::string discDir = env("KFF_DISC_DIR", KFF_DEFAULT_DISC_DIR);
@@ -201,8 +225,9 @@ int main(int argc, char **argv)
         kff::display::start();
         // The PC's keyboard and gamepads as the controllers (input.ini), unless a pad script plays player 1.
         bozo::app::DevicePad pad;
+        MovieSkipPad skipPad(pad);
         if (opt.padScript.empty())
-            host.libraries().pad.input = &pad;
+            host.libraries().pad.input = &skipPad;
         bozo::app::AudioOptions audioOptions;
         audioOptions.stats = windowStats; // KFF_WINDOW_STATS=1: the sound queue's state every 2 s too
         bozo::app::AudioDevice audio(audioOptions);
@@ -219,6 +244,7 @@ int main(int argc, char **argv)
         w.title = id.title;
         w.videoSettings = true; // video.ini (the launcher's Display page, F2's Video tab) and --fullscreen over it
         w.stats = windowStats;
+        w.onOpened = kff::launcher::handOver;
         // KFF_CAPTURE=300,900: the window's picture saved as a PNG after those game frames (KFF_CAPTURE_DIR, else the
         // current folder). Captures are pictures of the game: keep them out of the repository.
         for (std::string list = captures; !list.empty();)

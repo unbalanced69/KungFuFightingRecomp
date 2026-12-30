@@ -12,4 +12,6 @@ namespace kff::display
     // the game's own drawing, EA's EAGL, is not rendered yet).
     // The game's frame ends, having spanned `fields` fields (a movie's pictures two each): the window holds it that long.
     void frameEnd(uint32_t fields = 1);
+    // A movie's pictures are being shown (the game's thread).
+    bool moviePlaying();
 }

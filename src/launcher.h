@@ -6,6 +6,8 @@
 
 #include <string>
 
+struct SDL_Window;
+
 namespace kff::launcher
 {
     struct Choices
@@ -23,6 +25,10 @@ namespace kff::launcher
     // Shows the launcher until PLAY (true) or the window is closed (false). bozo::app::setIdentity and
     // video::loadAtStartup first. `discDir` and `iso` are the files the game will run from.
     bool run(const std::string &discDir, const std::string &iso, Choices &choices);
+
+    // The game's window is open: the launcher's, kept since PLAY so the keyboard stays with this program, hands it the
+    // focus and closes. Nothing to do when the launcher did not run.
+    void handOver(SDL_Window *game);
 
     // launcher.ini's debug options, without showing the launcher (a run that skips it).
     Choices saved();

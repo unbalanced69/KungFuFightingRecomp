@@ -42,7 +42,8 @@ Testing without looking at the screen:
 
 - `--pad-script FILE` plays scripted controller input.
 - `KFF_CAPTURE=2600,4600 KFF_CAPTURE_DIR=<folder outside the repo>` saves pictures of the window.
-- `KFF_LAUNCHER_PAGE=<page> KFF_LAUNCHER_SHOT=<png>` saves a picture of a launcher page.
+- `KFF_LAUNCHER_PAGE=<page> KFF_LAUNCHER_SHOT=<png>` saves a picture of a launcher page
+  (`KFF_LAUNCHER_CLICKS` and `KFF_LAUNCHER_PADS` click it and plug in virtual gamepads first).
 
 At frame 2600 the script reaches the title menu. At 4600 it reaches the warehouse fight.
 

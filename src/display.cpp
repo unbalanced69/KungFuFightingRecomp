@@ -65,6 +65,8 @@ namespace kff::display
         bozo::render::setMoviePictureHook(&moviePicture);
     }
 
+    bool moviePlaying() { return g_backdrop; }
+
     void frameEnd(uint32_t fields)
     {
         bozo::render::Renderer &r = bozo::render::Renderer::instance();

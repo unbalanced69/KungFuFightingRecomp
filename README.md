@@ -107,6 +107,8 @@ it can and exits.
 | `KFF_LAUNCHER_PAGE=controls` | open the launcher on a page (`controls`, `display`, `disc`, `debug`, `mods`) |
 | `KFF_LAUNCHER_MOD=Widescreen` | open the Mods page on that feature, or `packages` for the texture packs (tests) |
 | `KFF_LAUNCHER_SHOT=file.png` | save the launcher's picture, then close it (tests) |
+| `KFF_LAUNCHER_CLICKS=x,y;-1,41` | before that picture, click those points, or press a key by its SDL scancode (tests) |
+| `KFF_LAUNCHER_PADS=ps5,xbox` | plug in virtual gamepads (tests) |
 | `KFF_LAUNCHER_AUTOPLAY=1` | press PLAY at once (tests) |
 | `KFF_WINDOW_STATS=1` | every 2 s, the frame rate and picture timing |
 | `KFF_CAPTURE=300,900` | save the window's picture as a PNG after those frames (in `KFF_CAPTURE_DIR`, else the current folder; keep them out of the repository) |
@@ -137,7 +139,8 @@ what happened. A crash prints a symbolised stack (Windows).
 
 The launcher comes first. **Home** shows whether your disc's files are ready, with **PLAY**. Its pages:
 
-- **Controls**: each player's keyboard and gamepad bindings (`input.ini`). Clicking a player lists the controllers
+- **Controls**: the keyboard and gamepads connected now, and each player's bindings (`input.ini`). Clicking a connected
+  device shows its buttons on the controller; a label picks the button to change. Clicking a player lists the controllers
   connected now (name, kind, which players use it) to give that player; Automatic gives player n the nth plugged in.
 - **Display**: window or full screen, resolution, render options (`video.ini`).
 - **Disc check**: each file setup extracted, hashed (SHA-1): the executable against the known release, the IOP modules
@@ -177,6 +180,8 @@ holds only sources: no game data and no code made from the disc.
 | X or Space, C or Esc, Z, V | Cross, Circle, Square, Triangle |
 | Q, E, Left Shift, Right Shift | L1, R1, L2, R2 |
 | Enter, Tab | Start, Select |
+
+Start, Cross or Circle (Enter, X, Space, C or Esc) skips the intro movie, as Select does.
 
 A gamepad works as player 1's controller as soon as it is plugged in. **F11** or **Alt+Enter** switches full screen,
 **F2** opens the settings (controls, video, display), **F12** saves a screenshot, **Pause** pauses, and the backquote
