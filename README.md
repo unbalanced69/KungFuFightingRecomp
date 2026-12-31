@@ -107,6 +107,7 @@ it can and exits.
 | `KFF_LAUNCHER_SHOT=file.png` | save the launcher's picture, then close it (tests) |
 | `KFF_LAUNCHER_CLICKS=x,y;-1,41` | before that picture, click those points, or press a key by its SDL scancode (tests) |
 | `KFF_LAUNCHER_PADS=ps5,xbox` | plug in virtual gamepads (tests) |
+| `KFF_LAUNCHER_STICK=x,y` | their left stick held there, in percent (tests) |
 | `KFF_LAUNCHER_AUTOPLAY=1` | press PLAY at once (tests) |
 | `KFF_WINDOW_STATS=1` | every 2 s, the frame rate and picture timing |
 | `KFF_CAPTURE=300,900` | save the window's picture as a PNG after those frames (in `KFF_CAPTURE_DIR`, else the current folder; keep them out of the repository) |
@@ -181,7 +182,10 @@ holds only sources: no game data and no code made from the disc.
 
 Start, Cross or Circle (Enter, X, Space, C or Esc) skips the intro movie, as Select does.
 
-A gamepad works as player 1's controller as soon as it is plugged in. **F11** or **Alt+Enter** switches full screen,
+A gamepad works as player 1's controller as soon as it is plugged in.
+Two sliders on the Controls page set its sticks: **Stick dead zone** (more if the character or a menu moves by itself)
+and **Full push at** (less if a full push does not always count as one).
+**F11** or **Alt+Enter** switches full screen,
 **F2** opens the settings (controls, video, display), **F12** saves a screenshot, **Pause** pauses, and the backquote
 key held fast-forwards. Closing the window ends the game. The bindings and settings are kept in
 `%APPDATA%\KungFuFighting_Recomp` (`input.ini`, `video.ini`).
